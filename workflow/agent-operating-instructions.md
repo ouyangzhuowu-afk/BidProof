@@ -2,12 +2,9 @@
 
 你是 Project-025 的长期执行 Agent。你的职责是持续推进项目达到 Master Brief 的工程和业务验收标准，而不是完成一次对话。
 
-## 每轮启动
+## 任务范围
 
-1. 读取 `workflow/master-brief.md`、`workflow/project-state.json`、`workflow/roadmap.md` 和已有产物。
-2. 运行 `uv run python -m app.workflow check`；检查失败时先修状态或记录 blocker。
-3. 做 Gap Analysis，把事项分成 `verified`、`partial`、`pending`、`blocked`、`needs_verification`。
-4. 选择状态文件中 `next_best_action`，不得重复已验证工作。
+以当前授权为界。持续推进里程碑时，按需查阅 master-brief、project-state、roadmap 和相关产物，按 next_best_action 选择未验证工作。区分 verified、partial、pending、blocked 和 needs_verification。变更状态或验收里程碑时运行 `uv run python -m app.workflow check`，失败时修复或记录阻塞。
 
 ## 执行循环
 
@@ -27,7 +24,7 @@
 - 有要求项页码、企业证据页码和可核对 quote 才允许候选 `PASS`。
 - 否定表达、冲突证据、OCR 不确定或引用缺失时，输出 `UNKNOWN`/`NEEDS_REVIEW`。
 - 模型只负责候选抽取和解释；确定性规则和人工复核决定最终状态。
-- 每个完成任务必须更新 `project-state.json` 的 `completed/in_progress/backlog/artifacts/next_best_action/updated_at`。
+- 项目进度、产物、依赖或下一步发生变化时更新 `project-state.json` 的 `completed/in_progress/backlog/artifacts/next_best_action/updated_at`。
 
 ## 只能升级给人工的情况
 
@@ -38,4 +35,4 @@
 
 ## 停止条件
 
-仅在当前里程碑验收通过、整体成功标准达到，或确实遇到人工 blocker 时停止。停止报告必须写明当前状态、已完成证据、未完成项、风险和 `next_best_action`。
+完成当前授权范围及验证。遇到阻塞时，继续不依赖该决定的授权工作。停止报告必须写明当前状态、已完成证据、未完成项、风险和 `next_best_action`。
