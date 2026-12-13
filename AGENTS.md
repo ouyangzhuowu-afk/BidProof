@@ -12,24 +12,12 @@
 
 仓库内已有 **Planner → Executor → Reviewer** 控制面（见 `workflow/`），这是逻辑上的「多角色」，不必再拆成多个常驻 Bot。
 
-## 每个 Agent 启动必读
+## 按任务读取
 
-1. `workflow/project-state.json` → `next_best_action`
-2. `workflow/master-brief.md` → 目标与边界
-3. `workflow/agent-operating-instructions.md` → 执行循环
-4. `uv run python -m app.workflow check`
+恢复进度或选择下一项工作时查 `workflow/project-state.json`。产品范围及验收查 `workflow/master-brief.md`。推进里程碑查 `workflow/agent-operating-instructions.md`。
+变更工作流状态或验收里程碑时运行 `uv run python -m app.workflow check`。
 
-## 当前优先级（2026-09-28）
-
-- **P1 / 阻塞**：`T-005` 真实任务验收与 45 天 ICP 试运行仍被 `D-SANDBOX-2026-09-16` 推迟。`D-T005-UNBLOCK-2026-09-28` 只记录 Edith 编排的脚手架（scope `scaffold-only`），不是 Joe 在 2026-09-28 解除业务门禁。台账仍为 0 行。禁止用 demo/测试行冒充验收。摄入清单见 `docs/pilot/t005-intake-checklist.md`。
-- **并行工程**：已发布旧集仍是行级 CER `GATE_FAIL`（3.17% / ≤ 2%）、关键字段 F1 `GATE_FAIL`（76.00% / ≥ 97%）、TEDS `GATE_FAIL`（87.85% / ≥ 90%，16 页）。`S-A-OCR-PUBLIC-EXPAND` 只记 `pending_audit`：在公开文本层 GT 上用 RapidOCR 重跑，扩展集在同一 54 页 / 19 页上重跑后为 CER 4.96% `GATE_FAIL`、F1 97.17% `GATE_PASS`、TEDS 95.80% `GATE_PASS`。Joe 2026-09-29 本地 12 份 PDF 与已有清单文件名和 SHA-256 全部重合，记为重复，新增长文档为 0。合成样本不进门禁。总门禁仍 `GATE_FAIL`，产品强制 `NEEDS_REVIEW`。报告见 `outputs/ocr-benchmark/public-expand-report.md`。试点扫描结果始终是 `NEEDS_REVIEW`，不能算准确率验收。
-- **已合并并上线（2026-09-23）**：GPT-6 Astra 第二轮前端包（`BidProof-frontend-redesign-round2-20260923.zip`）已并入 `main` 并部署到 `bidproof.marketcase.net` 的 `/` 与 `/app`；决策见 `D-ASTRA-MERGE-2026-09-23`，范围与验收见 `docs/astra-frontend-round2-2026-09-23.md`。核对显示该包只替换详情视图，C-022 的扫描任务页布局未被改动。
-- **上线方式（2026-09-24）**：最新版（新 Landing + 安全加固）部署在 Render 免费 Web Service 上。生产闸门要求 `BIDPROOF_PUBLIC_ORIGIN`、显式 `BIDPROOF_ALLOWED_HOSTS`、空 `BIDPROOF_TRIAL_JOIN_CODE`、`JOB_RUNNER=worker` 与显式 `DATA_ROOT`，因此 `render.yaml` 已补齐、`healthCheckPath` 改为 `/readyz`，并由 `scripts/render-serve.sh` 在单容器内执行一次性迁移并守护扫描 worker（免费实例没有 Background Worker）。记录见 `docs/production/render-pilot-2026-09-24.md`；单机正式部署路径保留在 `docs/production/deploy-runbook-marketcase-2026-09-24.md`。
-- **已落地（2026-09-24，C-UX-AUTH-2026-09-24）**：`BidProof-0924-minimal-auth.zip` 物料包已并入主分支。首页换成极简落地页（H1「投标前，先查漏交材料。」+ 单个主 CTA「开始检查」+ 可玩示例 + 三张用途卡），删除旧的定价 / FAQ / 四步流程 / 轨道动效；认证收敛为统一 AuthModal（邮箱验证码、短信验证码、Google/GitHub OAuth），未配置渠道时自动回落到原密码入口。旧营销页 `static/landing.html`、`static/landing.js` 已下线，`static/landing.css` 改名 `static/legal.css` 只服务 `/privacy`。来源与取舍见 `docs/ux-0924/`、配置见 `docs/production/passwordless-auth-2026-09-24.md`。
-- **待运营配置（T-UX-AUTH-EXTERNAL-2026-09-24）**：仓库内没有任何真实投递密钥。未设置 `BIDPROOF_OTP_SECRET`（≥32 字符）与邮件 / 短信 / OAuth 供应商时，验证码与 OAuth 入口**不会展示**，线上仍是密码登录——这是设计行为，不是故障。Render 免费实例封禁常见 SMTP 出网端口，线上应走 Resend（HTTPS）。
-- **已上线（2026-09-24，C-UX-AUTH-LIVE-2026-09-24）**：`main` 推送后 Render 自动部署，`bidproof.marketcase.net` 的 `/` 已切到新极简首页（资源指纹 `index-WmSIqwZA.css`），`/app` 弹出统一认证对话框；已下线的 `/static/landing.html` 返回 404。线上 `/api/auth/status` 的 `passwordless` 仍全为 false，说明验证码 / OAuth 入口没有对外开启。证据见 `outputs/playwright/0924-live-*`。
-- **可做**：工程优化、CI、台账工具、文档、性能；收到真实输入后追加 `pilot-row.json` / `icp-row.json`
-- **已回退（C-022）**：工作台补丁 002 打乱扫描任务页对齐，已恢复 `4516b3f` 布局；相关材料已移入 `docs/archive/`，勿整页落地
+[历史进度](workflow/status-2026-09-28.md)仅供追溯，当前状态以项目台账及验收报告为准。T-005 需要真实输入，OCR 门禁未通过时保持 NEEDS_REVIEW。
 
 ## 标准命令
 
